@@ -221,7 +221,7 @@ export class ApiClient {
     if (!this.initialized) {
       await this.init();
     }
-    return new RunEntryIter(this, await this.getAccountId(), filter);
+    return new RunEntryIter(this, { filter });
   }
 
   /** Iterate through projects with an optional filter. */
@@ -231,7 +231,7 @@ export class ApiClient {
     if (!this.initialized) {
       await this.init();
     }
-    return new ProjectEntryIter(this, await this.getAccountId());
+    return new ProjectEntryIter(this);
   }
 
   /** Iterate through distributions with an optional filter. */
@@ -241,7 +241,7 @@ export class ApiClient {
     if (!this.initialized) {
       await this.init();
     }
-    return new DistributionsIter(this, await this.getAccountId());
+    return new DistributionsIter(this);
   }
 
   /** Get the single latest run, optionally given a filter. */
@@ -259,14 +259,14 @@ export class ApiClient {
   }
 
   public async users(): Promise<UserList> {
-    const path = `/orgs/${await this.getAccountId()}/users`;
+    const path = `/orgs/myOrg/users`;
     const resp = await this.request(path);
     return await this.processResponseJsonApi(resp);
   }
 
   /** Get the status of all running simulations. */
   public async status(): Promise<PublicRunningStatus[]> {
-    const path = `/orgs/${await this.getAccountId()}/running_status`;
+    const path = `/orgs/myOrg/running_status`;
     const resp = await this.request(path);
     return await this.processResponseJsonApi(resp);
   }
@@ -279,7 +279,7 @@ export class ApiClient {
   }
 
   public async setSimulationTitle(chid: string, title: string): Promise<void> {
-    const path = `/orgs/${await this.getAccountId()}/simulations/${encodeURIComponent(chid)}/title`;
+    const path = `/orgs/myOrg/simulations/${encodeURIComponent(chid)}/title`;
     const resp = await this.request(path, {
       method: "PUT",
       body: title,
@@ -289,35 +289,35 @@ export class ApiClient {
 
   /** The org's workspaces, by name. */
   public async workspaces(): Promise<Workspace[]> {
-    const path = `/orgs/${await this.getAccountId()}/workspaces`;
+    const path = `/orgs/myOrg/workspaces`;
     const resp = await this.request(path);
     return this.processResponseJsonApi(resp);
   }
 
   /** Create an empty workspace. Names must be 1 to 200 characters. */
   public async createWorkspace(name: string): Promise<Workspace> {
-    const path = `/orgs/${await this.getAccountId()}/workspaces`;
+    const path = `/orgs/myOrg/workspaces`;
     const resp = await this.request(path, { method: "POST", body: name });
     return this.processResponseJsonApi(resp);
   }
 
   /** A workspace, what it includes and excludes, and its simulations. */
   public async workspace(id: string): Promise<WorkspaceDetails> {
-    const path = `/orgs/${await this.getAccountId()}/workspaces/${encodeURIComponent(id)}`;
+    const path = `/orgs/myOrg/workspaces/${encodeURIComponent(id)}`;
     const resp = await this.request(path);
     return this.processResponseJsonApi(resp);
   }
 
   /** Rename a workspace. Names must be 1 to 200 characters. */
   public async renameWorkspace(id: string, name: string): Promise<void> {
-    const path = `/orgs/${await this.getAccountId()}/workspaces/${encodeURIComponent(id)}/name`;
+    const path = `/orgs/myOrg/workspaces/${encodeURIComponent(id)}/name`;
     const resp = await this.request(path, { method: "PUT", body: name });
     return this.processResponseJsonApi(resp);
   }
 
   /** Delete a workspace. Its simulations aren't affected. */
   public async deleteWorkspace(id: string): Promise<void> {
-    const path = `/orgs/${await this.getAccountId()}/workspaces/${encodeURIComponent(id)}`;
+    const path = `/orgs/myOrg/workspaces/${encodeURIComponent(id)}`;
     const resp = await this.request(path, { method: "DELETE" });
     return this.processResponseJsonApi(resp);
   }
@@ -329,7 +329,7 @@ export class ApiClient {
     projectNumber: string,
     include: boolean,
   ): Promise<void> {
-    const path = `/orgs/${await this.getAccountId()}/workspaces/${encodeURIComponent(id)}/projects/${encodeURIComponent(projectNumber)}`;
+    const path = `/orgs/myOrg/workspaces/${encodeURIComponent(id)}/projects/${encodeURIComponent(projectNumber)}`;
     const resp = await this.request(path, {
       method: include ? "PUT" : "DELETE",
     });
@@ -345,7 +345,7 @@ export class ApiClient {
     chid: string,
     entry: "include" | "exclude" | null,
   ): Promise<void> {
-    const path = `/orgs/${await this.getAccountId()}/workspaces/${encodeURIComponent(id)}/simulations/${encodeURIComponent(chid)}`;
+    const path = `/orgs/myOrg/workspaces/${encodeURIComponent(id)}/simulations/${encodeURIComponent(chid)}`;
     const resp = await this.request(
       path,
       entry ? { method: "PUT", body: entry } : { method: "DELETE" },
@@ -428,7 +428,7 @@ export class ApiClient {
   }
 
   public async projectSpend(projectNumber: string): Promise<[string, number]> {
-    const path = `/orgs/${await this.getAccountId()}/projects/${projectNumber}/spend`;
+    const path = `/orgs/myOrg/projects/${projectNumber}/spend`;
     const resp = await this.request(path);
     return this.processResponseJsonApi(resp);
   }
@@ -437,7 +437,7 @@ export class ApiClient {
     projectNumber: string,
     projectName: string,
   ): Promise<void> {
-    const path = `/orgs/${await this.getAccountId()}/projects/${projectNumber}/title`;
+    const path = `/orgs/myOrg/projects/${projectNumber}/title`;
     const resp = await this.request(path, {
       method: "PUT",
       body: projectName,
@@ -449,7 +449,7 @@ export class ApiClient {
     projectNumber: string,
     budget: { softLimit: number | null; hardLimit: number | null },
   ): Promise<void> {
-    const path = `/orgs/${await this.getAccountId()}/projects/${projectNumber}/budget`;
+    const path = `/orgs/myOrg/projects/${projectNumber}/budget`;
     const resp = await this.request(path, {
       method: "PUT",
       body: JSON.stringify({
@@ -468,7 +468,7 @@ export class ApiClient {
    * units (e.g. pence).
    */
   public async createProject(project: NewProject): Promise<Project> {
-    const path = `/orgs/${await this.getAccountId()}/projects`;
+    const path = `/orgs/myOrg/projects`;
     const resp = await this.request(path, {
       method: "POST",
       body: JSON.stringify({
@@ -482,7 +482,7 @@ export class ApiClient {
   }
 
   public async deleteProject(projectNumber: string): Promise<void> {
-    const path = `/orgs/${await this.getAccountId()}/projects/${projectNumber}`;
+    const path = `/orgs/myOrg/projects/${projectNumber}`;
     const resp = await this.request(path, { method: "DELETE" });
     return this.processResponseJsonApi(resp);
   }
@@ -491,7 +491,7 @@ export class ApiClient {
     projectNumber: string,
     version: string,
   ): Promise<[string, number]> {
-    const path = `/orgs/${await this.getAccountId()}/projects/${projectNumber}/default_versions/fds`;
+    const path = `/orgs/myOrg/projects/${projectNumber}/default_versions/fds`;
     const resp = await this.request(path, { method: "PUT", body: version });
     return resp.json();
   }
@@ -500,7 +500,7 @@ export class ApiClient {
     projectNumber: string,
     version: string,
   ): Promise<[string, number]> {
-    const path = `/orgs/${await this.getAccountId()}/projects/${projectNumber}/default_versions/cfast`;
+    const path = `/orgs/myOrg/projects/${projectNumber}/default_versions/cfast`;
     const resp = await this.request(path, { method: "PUT", body: version });
     return resp.json();
   }
@@ -728,7 +728,7 @@ export class ApiClient {
     }
     params.apply_mpi_transform = true.toString();
     const queryParams = new URLSearchParams(params);
-    const path = `/orgs/${await this.getAccountId()}/runs${
+    const path = `/orgs/myOrg/runs${
       queryParams.size > 0 ? `?${queryParams.toString()}` : ""
     }`;
     // Post the submission info.
@@ -753,7 +753,7 @@ export class ApiClient {
   }
 
   public async load(): Promise<CurrentUsage> {
-    const path = `/orgs/${await this.getAccountId()}/load`;
+    const path = `/orgs/myOrg/load`;
     const resp = await this.request(path);
     return this.processResponseJsonApi(resp);
   }
@@ -796,14 +796,14 @@ export class ApiClient {
     currency: string;
     total: number;
   }> {
-    const path = `/orgs/${await this.getAccountId()}/billing/outstanding/total`;
+    const path = `/orgs/myOrg/billing/outstanding/total`;
     const resp = await this.request(path);
     const total = (await this.processResponseJsonApi(resp)) as [string, number];
     return { currency: total[0].toUpperCase(), total: total[1] };
   }
 
   public async couponsTotal(): Promise<{ currency: string; total: number }> {
-    const path = `/orgs/${await this.getAccountId()}/billing/coupons`;
+    const path = `/orgs/myOrg/billing/coupons`;
     const resp = await this.request(path);
     const total = (await this.processResponseJsonApi(resp)) as [string, number];
     return { currency: total[0].toUpperCase(), total: total[1] };
@@ -903,24 +903,26 @@ export class RunEntryIter implements AsyncIterable<Run> {
   private client: ApiClient;
   constructor(
     client: ApiClient,
-    accountId: string,
-    filter?: RunFilter & { limit?: number },
+    opts?: {
+      accountId?: string;
+      filter?: RunFilter & { limit?: number };
+    },
   ) {
     this.client = client;
     const params = new URLSearchParams();
-    if (filter?.updatedSince != undefined) {
-      params.set("from_time", filter?.updatedSince.toString());
+    if (opts?.filter?.updatedSince != undefined) {
+      params.set("from_time", opts?.filter?.updatedSince.toString());
     }
-    if (filter?.chid) {
-      params.set("chid", filter?.chid);
+    if (opts?.filter?.chid) {
+      params.set("chid", opts?.filter?.chid);
     }
-    if (filter?.limit != undefined) {
-      params.set("limit", filter?.limit.toString());
+    if (opts?.filter?.limit != undefined) {
+      params.set("limit", opts?.filter?.limit.toString());
     }
     if (params.size > 0) {
-      this.nextUrl = `/orgs/${accountId}/runs?${params.toString()}`;
+      this.nextUrl = `/orgs/${opts?.accountId ?? "myOrg"}/runs?${params.toString()}`;
     } else {
-      this.nextUrl = `/orgs/${accountId}/runs`;
+      this.nextUrl = `/orgs/${opts?.accountId ?? "myOrg"}/runs`;
     }
   }
   async *[Symbol.asyncIterator](): AsyncIterableIterator<Run> {
@@ -956,8 +958,10 @@ export class ProjectEntryIter implements AsyncIterable<Project> {
   private client: ApiClient;
   constructor(
     client: ApiClient,
-    accountId: string,
-    // filter?: ProjectFilter & { limit?: number },
+    opts?: {
+      accountId: string;
+      // filter?: ProjectFilter & { limit?: number },
+    },
   ) {
     this.client = client;
     const params = new URLSearchParams();
@@ -971,9 +975,9 @@ export class ProjectEntryIter implements AsyncIterable<Project> {
     //   params.set("limit", filter?.limit.toString());
     // }
     if (params.size > 0) {
-      this.nextUrl = `/orgs/${accountId}/project_details?${params.toString()}`;
+      this.nextUrl = `/orgs/${opts?.accountId ?? "myOrg"}/project_details?${params.toString()}`;
     } else {
-      this.nextUrl = `/orgs/${accountId}/project_details`;
+      this.nextUrl = `/orgs/${opts?.accountId ?? "myOrg"}/project_details`;
     }
   }
   async *[Symbol.asyncIterator](): AsyncIterableIterator<Project> {
@@ -1006,14 +1010,16 @@ export class ProjectEntryIter implements AsyncIterable<Project> {
 export class DistributionsIter implements AsyncIterable<Distribution> {
   private nextUrl?: string;
   private client: ApiClient;
-  private accountId: string;
+  private accountId?: string;
   constructor(
     client: ApiClient,
-    accountId: string,
-    // filter?: DistributionFilter & { limit?: number },
+    opts?: {
+      accountId: string;
+      // filter?: DistributionFilter & { limit?: number },
+    },
   ) {
     this.client = client;
-    this.accountId = accountId;
+    this.accountId = opts?.accountId;
     const params = new URLSearchParams();
     // if (filter?.updatedSince != undefined) {
     //   params.set("from_time", filter?.updatedSince.toString());
@@ -1025,12 +1031,16 @@ export class DistributionsIter implements AsyncIterable<Distribution> {
     //   params.set("limit", filter?.limit.toString());
     // }
     if (params.size > 0) {
-      this.nextUrl = `/orgs/${accountId}/distributions?${params.toString()}`;
+      this.nextUrl = `/orgs/${opts?.accountId ?? "myOrg"}/distributions?${params.toString()}`;
     } else {
-      this.nextUrl = `/orgs/${accountId}/distributions`;
+      this.nextUrl = `/orgs/${opts?.accountId ?? "myOrg"}/distributions`;
     }
   }
   async *[Symbol.asyncIterator](): AsyncIterableIterator<Distribution> {
+    // TODO: we shouldn't need to do this.
+    if (!this.accountId) {
+      this.accountId = await this.client.accountId();
+    }
     while (1) {
       if (this.nextUrl) {
         const resp = await this.client.request(this.nextUrl);
