@@ -16,6 +16,7 @@ import type {
   Snapshot,
   UploadId,
   UserInfo,
+  UserStatus,
   Workspace,
   WorkspaceDetails,
   WorkspaceTab,
@@ -350,6 +351,21 @@ export class ApiClient {
       path,
       entry ? { method: "PUT", body: entry } : { method: "DELETE" },
     );
+    return this.processResponseJsonApi(resp);
+  }
+
+  /** The states which apply to the user, and the messages they haven't
+   * dismissed. See `status` for the status of running simulations. */
+  public async userStatus(): Promise<UserStatus> {
+    const resp = await this.request("/me/status");
+    return this.processResponseJsonApi(resp);
+  }
+
+  /** Dismiss one of the user's messages, so `userStatus` no longer includes
+   * it. Dismissing it again is fine. */
+  public async dismissStatusMessage(id: string): Promise<void> {
+    const path = `/me/status/messages/${encodeURIComponent(id)}/dismiss`;
+    const resp = await this.request(path, { method: "PUT" });
     return this.processResponseJsonApi(resp);
   }
 

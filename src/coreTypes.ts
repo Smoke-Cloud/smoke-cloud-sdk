@@ -287,6 +287,38 @@ export interface WorkspaceTab {
   id: Uuid;
 }
 
+/** What a user should be told about their account and the service. */
+export interface UserStatus {
+  /** Conditions which currently apply. Unlike messages, they can't be
+   * dismissed. */
+  states: StatusState[];
+  /** Messages the user hasn't dismissed, newest first. */
+  messages: StatusMessage[];
+}
+
+/** A condition which applies to a user, e.g. that billing is overdue. */
+export interface StatusState {
+  id: Uuid;
+  title: string;
+  /** The explanation to show the user. */
+  message: string;
+  /** When this stops the user running new models: in the future if they can
+   * still run them for now. Null if it never does. */
+  blocks_runs_from: string | null;
+  /** Whether `blocks_runs_from` has passed, by the server's clock. */
+  blocks_new_runs: boolean;
+}
+
+/** Something to tell a user, which they can dismiss, e.g. that maintenance is
+ * planned. */
+export interface StatusMessage {
+  id: Uuid;
+  title: string;
+  message: string;
+  /** When the message was first shown. */
+  time: string;
+}
+
 /** A project to create (see `ApiClient.createProject`). */
 export interface NewProject {
   number: string;
